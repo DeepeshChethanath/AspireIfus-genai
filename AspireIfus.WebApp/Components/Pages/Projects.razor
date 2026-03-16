@@ -1,0 +1,129 @@
+﻿@page "/projects"
+@using AspireIfus.WebApp.ApiClients
+@using AspireIfus.WebApp.Models
+@using System.Text.Json
+@attribute [StreamRendering(true)]
+@rendermode InteractiveServer
+
+@inject ProjectApiClient ProjectApiClient
+
+<h2>Projects</h2>
+<div class="form-group">
+    <div class="input-group mb-2">
+        <input type="text" id="search" class="form-control" @bind="searchTerm" placeholder="Search Projects here..." />
+        <button id="btnSearch" class="btn btn-primary" @onclick="DoSearch" type="submit">Search</button>
+    </div>
+    <div class="form-check form-switch mb-1">
+        <InputCheckbox id="aiSearchCheckBox" @bind-Value="aiSearch" />
+        <label class="form-check-label" for="aiSearch">Use Semantic Search</label>
+    </div>
+</div>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Project Name</th>
+            <th>Location</th>
+            <th>Developer</th>
+            <th>Type</th>
+            <th>Total Cost</th>
+            <th>Stage</th>
+            <th>Timeline</th>
+            <th>Funding</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var project in projects)
+        {
+            var modalId = $"fundingModal-{project.Id}";
+
+            <tr>
+                <td>@project.ProjectName</td>
+                <td>@project.Location</td>
+                <td>@project.Developer</td>
+                <td>@project.ProjectType</td>
+                <td>@project.TotalProjectCost</td>
+                <td>@project.ProjectStage</td>
+                <td>@project.Timeline</td>
+                <td>
+                    <button class="btn btn-sm btn-primary" type="button"
+                            data-bs-toggle="modal"
+                            data-bs-target="#@modalId">
+                        Show Funding
+                    </button>
+                </td>
+            </tr>
+
+            <!-- Modal -->
+            <div class="modal fade" id="@modalId" tabindex="-1" aria-labelledby="@modalId-Label" aria-hidden="true">
+                <div class="modal-dialog modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="@modalId-Label">Funding Details - @project.ProjectName</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                        </div>
+                        <div class="modal-body">
+                            <table class="table table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Funding Needs</th>
+                                        <th>Estimated Allocation</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var funding in project.FundingDetailsList)
+                                    {
+                                        <tr>
+                                            <td>@funding.FundingNeeds</td>
+                                            <td>@funding.EstimatedAllocation</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </tbody>
+</table>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+@code {
+    private string searchTerm = default!;
+    private bool aiSearch = false;
+
+    private List<ProjectDetails> projects = new List<ProjectDetails>();
+    protected override async Task OnInitializedAsync()
+    {
+        projects = await ProjectApiClient.GetProjects();
+
+    }
+
+    private List<FundingDetails> GetFundingDetailsList(string? fundingDetailsJson)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<List<FundingDetails>>(fundingDetailsJson) ?? new List<FundingDetails>();
+        }
+        catch
+        {
+            return new List<FundingDetails>();
+        }
+    }
+
+    //Search projects based on search term and AI search option
+    private async Task DoSearch(MouseEventArgs e)
+    {
+        if (string.IsNullOrWhiteSpace(searchTerm))
+        {
+            projects = await ProjectApiClient.GetProjects();
+            return;
+        }
+        projects = await ProjectApiClient.SearchProjects(searchTerm, aiSearch);
+    }
+
+}

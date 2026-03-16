@@ -1,0 +1,17 @@
+@AspireIfus_ApiService_HostAddress = http://localhost:5114
+
+### GetAllProjects
+GET {{AspireIfus_ApiService_HostAddress}}/projects
+Accept: application/json
+
+### GetProjectsById
+GET {{AspireIfus_ApiService_HostAddress}}/projects/2
+Accept: application/json
+
+### Support AI
+GET {{AspireIfus_ApiService_HostAddress}}/projects/support/projects-located-in-usa
+Accept: application/json
+
+### Search
+GET {{AspireIfus_ApiService_HostAddress}}/projects/search/usa
+Accept: application/json

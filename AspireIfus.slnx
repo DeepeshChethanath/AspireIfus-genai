@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="AspireIfus.AppHost/AspireIfus.AppHost.csproj" />
+  <Project Path="AspireIfus.ServiceDefaults/AspireIfus.ServiceDefaults.csproj" />
+  <Project Path="AspireIfus.WebApp/AspireIfus.WebApp.csproj" />
+  <Project Path="AspireIfus_ApiService/AspireIfus_ApiService.csproj" />
+</Solution>
