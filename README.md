@@ -1,6 +1,5 @@
 # AspireIfus
-
-AspireIfus is a minimal sample that demonstrates a Blazor WebApp front-end and a separate API service with light AI integration (chat + semantic search) and vector-store support.
+AspireIfus is a reference implementation that demonstrates a Blazor WebApp front-end and a separate API service with light AI integration (chat + semantic search) and vector-store support.
 
 This repository contains the following projects:
 
