@@ -8,6 +8,32 @@ This repository contains the following projects:
 - `AspireIfus.AppHost` - (Lightweight host project / shared defaults used by the services)
 - `AspireIfus.ServiceDefaults` - Project-level helpers and registration extensions.
 
+<img width="2720" height="1360" alt="aspireifus_architecture" src="https://github.com/user-attachments/assets/efaadf5a-d627-4693-8995-685e0b6214b3" />
+
+
+#Architectural Overview & Design Rationale
+
+This project is a small reference implementation exploring how AI-augmented search patterns (semantic/embedding search) can sit alongside traditional database-backed search in a clean, minimal API architecture — without one displacing the other.
+
+Problem being explored
+
+Most search-in-an-app implementations pick one approach: either keyword/SQL search, or full-blown AI semantic search. This project deliberately keeps both paths live side by side (/projects/search/{query} for DB search, /projects/aisearch/{query} for embedding-based semantic search) so the trade-off is visible and testable rather than assumed. It's a way of asking: when does semantic search actually add value over structured search, and when is it unnecessary overhead?
+
+Design decisions
+
+Minimal APIs over controller-based APIs — keeps the endpoint surface explicit and small, which matters when the API is doing double duty (data + AI orchestration) and readability of intent is a priority.
+Dapper + stored procedures over an ORM — favors explicit, predictable SQL for the data-backed paths, keeping query performance and behavior transparent rather than abstracted behind change-tracking or lazy loading.
+Separation of chat vs. semantic search into distinct endpoints rather than one combined "AI" endpoint — chat support and semantic search solve different problems (conversational Q&A vs. retrieval), and conflating them into a single endpoint would blur both the API contract and the reasoning inside ProjectAIService.
+Qdrant as the vector store, integrated via Microsoft.Extensions.VectorData rather than a hand-rolled vector client — keeps the vector-store abstraction swappable if the underlying store changes later, rather than coupling the app directly to Qdrant's client API throughout the codebase.
+Embeddings generated and upserted lazily (InitEmbeddingsAsync, only when the collection is missing) — avoids re-embedding on every startup, treating embeddings as a derived, cacheable artifact of the source data rather than something recomputed per request.
+System prompt constrained to the known project catalog — the chat assistant is explicitly restricted to answering from the available knowledge base rather than free-generating, which was a deliberate choice to keep AI output grounded and avoid fabricated recommendations.
+
+What this demonstrates
+
+Comfort integrating Microsoft.Extensions.AI abstractions (IChatClient, IEmbeddingGenerator) rather than hand-wiring provider SDKs directly, keeping the door open to swap the underlying model provider.
+Practical use of vector search alongside — not instead of — conventional relational search, reflecting a "right tool for the retrieval problem" mindset rather than defaulting to AI for everything.
+Applying the same architectural discipline (clear boundaries, swappable infrastructure, explicit contracts) from enterprise API work to a smaller, exploratory GenAI project.
+
 ## Requirements
 
 - .NET 10 SDK
